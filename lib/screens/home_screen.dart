@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../core/api_client.dart';
@@ -7,14 +6,12 @@ import 'login_screen.dart';
 import 'collector_dashboard_section.dart';
 import 'manager_dashboard_section.dart';
 import 'borrower_dashboard_section.dart';
+import 'owner_dashboard_section.dart';
 
 class HomeScreen extends StatefulWidget {
   final UserSession session;
 
-  const HomeScreen({
-    super.key,
-    required this.session,
-  });
+  const HomeScreen({super.key, required this.session});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -69,10 +66,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _logout() {
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(
-        builder: (_) => const LoginScreen(),
-      ),
-          (_) => false,
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (_) => false,
     );
   }
 
@@ -108,9 +103,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Text(
               'Hello, ${widget.session.name}',
-              style: Theme.of(context)
-                  .textTheme
-                  .headlineSmall
+              style: Theme.of(context).textTheme.headlineSmall
                   ?.copyWith(fontWeight: FontWeight.bold),
             ),
 
@@ -124,17 +117,14 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 25),
 
             if (role == 'COLLECTOR')
-              CollectorDashboardSection(
-                token: widget.session.token,
-              )
+              CollectorDashboardSection(token: widget.session.token)
             else if (_dashboardPath == null)
               const Text('Unsupported account role.')
             else
               FutureBuilder<dynamic>(
                 future: _dashboard,
                 builder: (context, snapshot) {
-                  if (snapshot.connectionState !=
-                      ConnectionState.done) {
+                  if (snapshot.connectionState != ConnectionState.done) {
                     return const Center(
                       child: Padding(
                         padding: EdgeInsets.all(35),
@@ -148,14 +138,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Padding(
                         padding: const EdgeInsets.all(20),
                         child: Column(
-                          crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
                               'Dashboard could not be loaded',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
+                              style: TextStyle(fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 8),
                             Text('${snapshot.error}'),
@@ -173,13 +160,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   final data = snapshot.data;
 
                   if (data is! Map<String, dynamic>) {
-                    return const Text(
-                      'Unexpected dashboard response',
-                    );
+                    return const Text('Unexpected dashboard response');
                   }
 
                   if (role == 'BORROWER') {
                     return BorrowerDashboardSection(
+                      token: widget.session.token,
+                      data: data,
+                      onRefresh: _refresh,
+                    );
+                  }
+                  if (role == 'OWNER') {
+                    return OwnerDashboardSection(
                       token: widget.session.token,
                       data: data,
                       onRefresh: _refresh,
@@ -191,7 +183,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     token: widget.session.token,
                     data: data,
                     onRefresh: _refresh,
-
                   );
                 },
               ),
