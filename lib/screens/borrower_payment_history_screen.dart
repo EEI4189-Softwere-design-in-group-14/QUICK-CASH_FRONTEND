@@ -1,15 +1,12 @@
-
 import 'package:flutter/material.dart';
 
 import '../core/api_client.dart';
+import 'payment_success_screen.dart';
 
 class BorrowerPaymentHistoryScreen extends StatefulWidget {
   final String token;
 
-  const BorrowerPaymentHistoryScreen({
-    super.key,
-    required this.token,
-  });
+  const BorrowerPaymentHistoryScreen({super.key, required this.token});
 
   @override
   State<BorrowerPaymentHistoryScreen> createState() =>
@@ -39,9 +36,7 @@ class _BorrowerPaymentHistoryScreenState
       );
 
       if (response is! List) {
-        throw const ApiException(
-          'Unexpected payment history response.',
-        );
+        throw const ApiException('Unexpected payment history response.');
       }
 
       final payments = response
@@ -49,7 +44,6 @@ class _BorrowerPaymentHistoryScreenState
           .map((item) => Map<String, dynamic>.from(item))
           .toList();
 
-      // Newest payments first.
       payments.sort((a, b) {
         final dateA = '${a['paymentDate'] ?? ''}';
         final dateB = '${b['paymentDate'] ?? ''}';
@@ -87,7 +81,9 @@ class _BorrowerPaymentHistoryScreenState
   String _date(Object? value) {
     if (value == null) return '-';
 
-    return value.toString().replaceFirst('T', ' ');
+    final text = value.toString().replaceFirst('T', ' ');
+
+    return text.split('.').first;
   }
 
   Color _statusColor(String status) {
@@ -108,6 +104,36 @@ class _BorrowerPaymentHistoryScreenState
     }
   }
 
+  void _viewReceipt(Map<String, dynamic> payment) {
+    final paymentId = payment['paymentId'];
+
+    if (paymentId is! num || paymentId <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Invalid payment reference.')),
+      );
+      return;
+    }
+
+    if ('${payment['status']}'.toUpperCase() != 'ACCEPTED') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Receipt is only available for accepted payments.'),
+        ),
+      );
+      return;
+    }
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => PaymentReceiptScreen(
+          token: widget.token,
+          payment: payment,
+          borrowerName: '',
+        ),
+      ),
+    );
+  }
+
   Widget _detailRow(String title, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -115,18 +141,13 @@ class _BorrowerPaymentHistoryScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(color: Colors.black54),
-            ),
+            child: Text(title, style: const TextStyle(color: Colors.black54)),
           ),
           Expanded(
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -138,6 +159,11 @@ class _BorrowerPaymentHistoryScreenState
     final status = '${payment['status'] ?? 'UNKNOWN'}';
     final statusColor = _statusColor(status);
 
+    final paymentId = payment['paymentId'];
+
+    final canViewReceipt =
+        status.toUpperCase() == 'ACCEPTED' && paymentId is num && paymentId > 0;
+
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -147,13 +173,8 @@ class _BorrowerPaymentHistoryScreenState
           children: [
             Row(
               children: [
-                const Icon(
-                  Icons.payments_outlined,
-                  color: primaryGreen,
-                ),
-
+                const Icon(Icons.payments_outlined, color: primaryGreen),
                 const SizedBox(width: 10),
-
                 Expanded(
                   child: Text(
                     '${payment['paymentCode'] ?? 'Payment'}',
@@ -187,38 +208,38 @@ class _BorrowerPaymentHistoryScreenState
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              backgroundColor: statusColor.withValues(
-                alpha: 0.10,
-              ),
+              backgroundColor: statusColor.withValues(alpha: 0.10),
               side: BorderSide.none,
             ),
 
             const Divider(height: 24),
 
-            _detailRow(
-              'Payment Date',
-              _date(payment['paymentDate']),
-            ),
+            _detailRow('Payment Date', _date(payment['paymentDate'])),
 
-            _detailRow(
-              'Loan ID',
-              '${payment['loanId'] ?? '-'}',
-            ),
+            _detailRow('Loan ID', '${payment['loanId'] ?? '-'}'),
 
-            _detailRow(
-              'Payment Source',
-              '${payment['source'] ?? '-'}',
-            ),
+            _detailRow('Payment Source', '${payment['source'] ?? '-'}'),
 
-            _detailRow(
-              'Balance Before',
-              _money(payment['balanceBefore']),
-            ),
+            _detailRow('Balance Before', _money(payment['balanceBefore'])),
 
-            _detailRow(
-              'Balance After',
-              _money(payment['balanceAfter']),
-            ),
+            _detailRow('Balance After', _money(payment['balanceAfter'])),
+
+            if (canViewReceipt) ...[
+              const Divider(height: 24),
+
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => _viewReceipt(payment),
+                  icon: const Icon(Icons.receipt_long_outlined),
+                  label: const Text('View Receipt'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: primaryGreen,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -229,6 +250,7 @@ class _BorrowerPaymentHistoryScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F8F6),
+
       appBar: AppBar(
         title: const Text('My Payment History'),
         actions: [
@@ -239,14 +261,13 @@ class _BorrowerPaymentHistoryScreenState
           ),
         ],
       ),
+
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: _payments,
+
         builder: (context, snapshot) {
-          if (snapshot.connectionState !=
-              ConnectionState.done) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
@@ -264,10 +285,7 @@ class _BorrowerPaymentHistoryScreenState
 
                     const SizedBox(height: 12),
 
-                    Text(
-                      '${snapshot.error}',
-                      textAlign: TextAlign.center,
-                    ),
+                    Text('${snapshot.error}', textAlign: TextAlign.center),
 
                     const SizedBox(height: 15),
 
@@ -281,7 +299,7 @@ class _BorrowerPaymentHistoryScreenState
             );
           }
 
-          final payments = snapshot.data!;
+          final payments = snapshot.data ?? <Map<String, dynamic>>[];
 
           if (payments.isEmpty) {
             return RefreshIndicator(
@@ -299,10 +317,7 @@ class _BorrowerPaymentHistoryScreenState
 
                   SizedBox(height: 15),
 
-                  Text(
-                    'No payments found yet.',
-                    textAlign: TextAlign.center,
-                  ),
+                  Text('No payments found yet.', textAlign: TextAlign.center),
                 ],
               ),
             );
@@ -310,10 +325,12 @@ class _BorrowerPaymentHistoryScreenState
 
           return RefreshIndicator(
             onRefresh: _refresh,
+
             child: ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(16),
               itemCount: payments.length,
+
               itemBuilder: (context, index) {
                 return _paymentCard(payments[index]);
               },
