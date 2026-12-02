@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../widgets/dashboard_metrics.dart';
@@ -6,6 +5,7 @@ import 'borrower_loans_screen.dart';
 import 'loan_application_screen.dart';
 import 'borrower_payment_history_screen.dart';
 import 'borrower_repayment_schedule_screen.dart';
+import 'borrower_notifications_screen.dart';
 
 class BorrowerDashboardSection extends StatelessWidget {
   final String token;
@@ -26,10 +26,7 @@ class BorrowerDashboardSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'My loan overview',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
+        Text('My loan overview', style: Theme.of(context).textTheme.titleLarge),
 
         const SizedBox(height: 12),
 
@@ -39,19 +36,35 @@ class BorrowerDashboardSection extends StatelessWidget {
             ('Active loans', data['activeLoans']),
             ('Principal', formatLkr(data['activePrincipal'])),
             ('Paid', formatLkr(data['activePaid'])),
-            (
-            'Outstanding',
-            formatLkr(data['activeOutstanding']),
-            ),
-            (
-            'Unread alerts',
-            data['unreadNotifications'],
-            ),
+            ('Outstanding', formatLkr(data['activeOutstanding'])),
+            ('Unread alerts', data['unreadNotifications']),
           ],
         ),
 
         const SizedBox(height: 20),
 
+        // NOTIFICATIONS
+        OutlinedButton.icon(
+          onPressed: () async {
+            await Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => BorrowerNotificationsScreen(token: token),
+              ),
+            );
+
+            if (context.mounted) {
+              onRefresh();
+            }
+          },
+          icon: const Icon(Icons.notifications_outlined),
+          label: Text(
+            'Notifications (${data['unreadNotifications'] ?? '-'} unread)',
+          ),
+        ),
+
+        const SizedBox(height: 12),
+
+        // ACTIVE LOANS
         if (loans is List && loans.isNotEmpty) ...[
           Text(
             'Active loan cards',
@@ -61,23 +74,20 @@ class BorrowerDashboardSection extends StatelessWidget {
           const SizedBox(height: 8),
 
           ...loans.whereType<Map>().map(
-                (loan) => Card(
+            (loan) => Card(
               child: ListTile(
-                title: Text(
-                  '${loan['loanCode'] ?? 'Loan'}',
-                ),
+                title: Text('${loan['loanCode'] ?? 'Loan'}'),
                 subtitle: Text(
                   'Status: ${loan['status'] ?? '-'} '
-                      '• Next due: ${loan['nextDueDate'] ?? '-'}',
+                  '• Next due: ${loan['nextDueDate'] ?? '-'}',
                 ),
-                trailing: Text(
-                  formatLkr(loan['outstandingPrincipal']),
-                ),
+                trailing: Text(formatLkr(loan['outstandingPrincipal'])),
               ),
             ),
           ),
         ],
 
+        // VIEW ALL LOANS
         OutlinedButton.icon(
           onPressed: () {
             Navigator.of(context).push(
@@ -96,13 +106,12 @@ class BorrowerDashboardSection extends StatelessWidget {
 
         const SizedBox(height: 12),
 
+        // PAYMENT HISTORY
         OutlinedButton.icon(
           onPressed: () {
             Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (_) => BorrowerPaymentHistoryScreen(
-                  token: token,
-                ),
+                builder: (_) => BorrowerPaymentHistoryScreen(token: token),
               ),
             );
           },
@@ -110,16 +119,14 @@ class BorrowerDashboardSection extends StatelessWidget {
           label: const Text('View Payment History'),
         ),
 
-
         const SizedBox(height: 8),
 
+        // LOAN APPLICATION
         ElevatedButton.icon(
           onPressed: () async {
             final saved = await Navigator.of(context).push<bool>(
               MaterialPageRoute(
-                builder: (_) => LoanApplicationScreen(
-                  token: token,
-                ),
+                builder: (_) => LoanApplicationScreen(token: token),
               ),
             );
 
@@ -130,16 +137,15 @@ class BorrowerDashboardSection extends StatelessWidget {
           icon: const Icon(Icons.add_circle_outline),
           label: const Text('Apply for a new loan'),
         ),
+
         const SizedBox(height: 12),
 
-// KAN-128: Borrower Repayment Schedule
+        // REPAYMENT SCHEDULE
         OutlinedButton.icon(
           onPressed: () {
             Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (_) => BorrowerRepaymentScheduleScreen(
-                  token: token,
-                ),
+                builder: (_) => BorrowerRepaymentScheduleScreen(token: token),
               ),
             );
           },
@@ -148,7 +154,6 @@ class BorrowerDashboardSection extends StatelessWidget {
         ),
 
         const SizedBox(height: 12),
-
       ],
     );
   }
