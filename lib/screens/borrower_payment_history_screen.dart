@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../core/api_client.dart';
@@ -6,10 +5,7 @@ import '../core/api_client.dart';
 class BorrowerPaymentHistoryScreen extends StatefulWidget {
   final String token;
 
-  const BorrowerPaymentHistoryScreen({
-    super.key,
-    required this.token,
-  });
+  const BorrowerPaymentHistoryScreen({super.key, required this.token});
 
   @override
   State<BorrowerPaymentHistoryScreen> createState() =>
@@ -39,9 +35,7 @@ class _BorrowerPaymentHistoryScreenState
       );
 
       if (response is! List) {
-        throw const ApiException(
-          'Unexpected payment history response.',
-        );
+        throw const ApiException('Unexpected payment history response.');
       }
 
       final payments = response
@@ -53,6 +47,13 @@ class _BorrowerPaymentHistoryScreenState
       payments.sort((a, b) {
         final dateA = '${a['paymentDate'] ?? ''}';
         final dateB = '${b['paymentDate'] ?? ''}';
+        final parsedA = DateTime.tryParse(dateA);
+        final parsedB = DateTime.tryParse(dateB);
+        if (parsedA != null && parsedB != null) {
+          return parsedB.compareTo(parsedA);
+        }
+        if (parsedA != null) return -1;
+        if (parsedB != null) return 1;
         return dateB.compareTo(dateA);
       });
 
@@ -115,18 +116,13 @@ class _BorrowerPaymentHistoryScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(color: Colors.black54),
-            ),
+            child: Text(title, style: const TextStyle(color: Colors.black54)),
           ),
           Expanded(
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -147,10 +143,7 @@ class _BorrowerPaymentHistoryScreenState
           children: [
             Row(
               children: [
-                const Icon(
-                  Icons.payments_outlined,
-                  color: primaryGreen,
-                ),
+                const Icon(Icons.payments_outlined, color: primaryGreen),
 
                 const SizedBox(width: 10),
 
@@ -187,38 +180,26 @@ class _BorrowerPaymentHistoryScreenState
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              backgroundColor: statusColor.withValues(
-                alpha: 0.10,
-              ),
+              backgroundColor: statusColor.withValues(alpha: 0.10),
               side: BorderSide.none,
             ),
 
             const Divider(height: 24),
 
-            _detailRow(
-              'Payment Date',
-              _date(payment['paymentDate']),
-            ),
+            _detailRow('Payment Date', _date(payment['paymentDate'])),
 
-            _detailRow(
-              'Loan ID',
-              '${payment['loanId'] ?? '-'}',
-            ),
+            if (payment['loanCode'] != null)
+              _detailRow('Loan Code', '${payment['loanCode']}'),
+            _detailRow('Loan ID', '${payment['loanId'] ?? '-'}'),
 
             _detailRow(
               'Payment Source',
-              '${payment['source'] ?? '-'}',
+              '${payment['source'] ?? '-'}'.replaceAll('_', ' '),
             ),
 
-            _detailRow(
-              'Balance Before',
-              _money(payment['balanceBefore']),
-            ),
+            _detailRow('Balance Before', _money(payment['balanceBefore'])),
 
-            _detailRow(
-              'Balance After',
-              _money(payment['balanceAfter']),
-            ),
+            _detailRow('Balance After', _money(payment['balanceAfter'])),
           ],
         ),
       ),
@@ -242,11 +223,8 @@ class _BorrowerPaymentHistoryScreenState
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: _payments,
         builder: (context, snapshot) {
-          if (snapshot.connectionState !=
-              ConnectionState.done) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
@@ -264,10 +242,7 @@ class _BorrowerPaymentHistoryScreenState
 
                     const SizedBox(height: 12),
 
-                    Text(
-                      '${snapshot.error}',
-                      textAlign: TextAlign.center,
-                    ),
+                    Text('${snapshot.error}', textAlign: TextAlign.center),
 
                     const SizedBox(height: 15),
 
@@ -299,10 +274,7 @@ class _BorrowerPaymentHistoryScreenState
 
                   SizedBox(height: 15),
 
-                  Text(
-                    'No payments found yet.',
-                    textAlign: TextAlign.center,
-                  ),
+                  Text('No payments found yet.', textAlign: TextAlign.center),
                 ],
               ),
             );
