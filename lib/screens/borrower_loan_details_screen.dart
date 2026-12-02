@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+
 import '../core/api_client.dart';
 
 class BorrowerLoanDetailsScreen extends StatefulWidget {
@@ -17,8 +17,7 @@ class BorrowerLoanDetailsScreen extends StatefulWidget {
       _BorrowerLoanDetailsScreenState();
 }
 
-class _BorrowerLoanDetailsScreenState
-    extends State<BorrowerLoanDetailsScreen> {
+class _BorrowerLoanDetailsScreenState extends State<BorrowerLoanDetailsScreen> {
   late Future<Map<String, dynamic>> _details;
 
   @override
@@ -38,9 +37,7 @@ class _BorrowerLoanDetailsScreenState
       );
 
       if (response is! Map) {
-        throw const ApiException(
-          'Unexpected loan details response.',
-        );
+        throw const ApiException('Unexpected loan details response.');
       }
 
       return Map<String, dynamic>.from(response);
@@ -50,6 +47,7 @@ class _BorrowerLoanDetailsScreenState
   }
 
   Future<void> _refresh() async {
+    if (!mounted) return;
     final next = _loadDetails();
 
     setState(() {
@@ -94,7 +92,7 @@ class _BorrowerLoanDetailsScreenState
   }
 
   Color _statusColor(String status) {
-    switch (status.toUpperCase()) {
+    switch (status.toUpperCase().replaceAll(' ', '_')) {
       case 'ACTIVE':
       case 'PAID':
       case 'COMPLETED':
@@ -118,17 +116,10 @@ class _BorrowerLoanDetailsScreenState
     final color = _statusColor(status);
 
     return Chip(
-      avatar: Icon(
-        Icons.circle,
-        color: color,
-        size: 12,
-      ),
+      avatar: Icon(Icons.circle, color: color, size: 12),
       label: Text(
         _display(status),
-        style: TextStyle(
-          color: color,
-          fontWeight: FontWeight.bold,
-        ),
+        style: TextStyle(color: color, fontWeight: FontWeight.bold),
       ),
       backgroundColor: color.withValues(alpha: 0.10),
       side: BorderSide.none,
@@ -143,21 +134,14 @@ class _BorrowerLoanDetailsScreenState
         children: [
           Expanded(
             flex: 2,
-            child: Text(
-              title,
-              style: const TextStyle(
-                color: Colors.black54,
-              ),
-            ),
+            child: Text(title, style: const TextStyle(color: Colors.black54)),
           ),
           Expanded(
             flex: 3,
             child: Text(
               _display(value),
               textAlign: TextAlign.right,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -165,28 +149,18 @@ class _BorrowerLoanDetailsScreenState
     );
   }
 
-  Widget _amountCard(
-      String title,
-      Object? amount,
-      IconData icon,
-      ) {
+  Widget _amountCard(String title, Object? amount, IconData icon) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              icon,
-              color: const Color(0xFF087F5B),
-            ),
+            Icon(icon, color: const Color(0xFF087F5B)),
             const SizedBox(height: 10),
             Text(
               title,
-              style: const TextStyle(
-                color: Colors.black54,
-                fontSize: 12,
-              ),
+              style: const TextStyle(color: Colors.black54, fontSize: 12),
             ),
             const SizedBox(height: 6),
             FittedBox(
@@ -231,40 +205,37 @@ class _BorrowerLoanDetailsScreenState
               ],
             ),
             const Divider(),
-            _detailRow(
-              'Due Date',
-              _date(installment['dueDate']),
-            ),
-            _detailRow(
-              'Principal Due',
-              _money(installment['principalDue']),
-            ),
-            _detailRow(
-              'Amount Paid',
-              _money(installment['paidAmount']),
-            ),
-            _detailRow(
-              'Remaining',
-              _money(installment['remainingAmount']),
-            ),
+            _detailRow('Due Date', _date(installment['dueDate'])),
+            _detailRow('Principal Due', _money(installment['principalDue'])),
+            if (installment['interestDue'] != null)
+              _detailRow('Interest Due', _money(installment['interestDue'])),
+            if (installment['totalDue'] != null)
+              _detailRow('Total Due', _money(installment['totalDue'])),
+            _detailRow('Amount Paid', _money(installment['paidAmount'])),
+            _detailRow('Remaining', _money(installment['remainingAmount'])),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildLoanDetails(
-      Map<String, dynamic> data,
-      ) {
+  Widget _buildLoanDetails(Map<String, dynamic> data) {
     final rawLoan = data['loan'];
 
     if (rawLoan is! Map) {
-      return const Center(
-        child: Text('Loan details are not available.'),
-      );
+      return const Center(child: Text('Loan details are not available.'));
     }
 
     final loan = rawLoan;
+    Object? field(String key) => data[key] ?? loan[key];
+    final plan = field('repaymentPlanType')?.toString();
+    final isDaily = plan == 'DAILY_FIXED_TOTAL';
+    final planLabel = switch (plan) {
+      'DAILY_FIXED_TOTAL' => 'Daily Fixed Repayment',
+      'MONTHLY_PRINCIPAL_ONLY' => 'Monthly Principal Only',
+      null => 'Not provided by server',
+      _ => _display(plan),
+    };
     final status = _display(loan['status']);
     final rawInstallments = data['installments'];
 
@@ -309,10 +280,7 @@ class _BorrowerLoanDetailsScreenState
 
           const SizedBox(height: 12),
 
-          Text(
-            'Loan Summary',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+          Text('Loan Summary', style: Theme.of(context).textTheme.titleLarge),
 
           const SizedBox(height: 8),
 
@@ -361,50 +329,55 @@ class _BorrowerLoanDetailsScreenState
               padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
-                  _detailRow(
-                    'Loan Code',
-                    loan['loanCode'],
-                  ),
-                  _detailRow(
-                    'Purpose',
-                    loan['purpose'],
-                  ),
-                  _detailRow(
-                    'Loan Status',
-                    status,
-                  ),
-                  _detailRow(
-                    'Repayment Months',
-                    data['repaymentMonths'],
-                  ),
+                  _detailRow('Loan Code', loan['loanCode']),
+                  _detailRow('Purpose', loan['purpose']),
+                  _detailRow('Loan Status', status),
+                  _detailRow('Repayment Plan', planLabel),
+                  if (!isDaily)
+                    _detailRow('Repayment Months', field('repaymentMonths')),
+                  if (isDaily) ...[
+                    _detailRow('Repayment Days', field('repaymentDays')),
+                    _detailRow(
+                      'Total Repayment',
+                      _money(field('totalRepaymentAmount')),
+                    ),
+                    _detailRow(
+                      'Interest Amount',
+                      _money(field('interestAmount')),
+                    ),
+                    _detailRow(
+                      'Daily Installment',
+                      _money(field('dailyInstallmentAmount')),
+                    ),
+                    if (field('finalInstallmentAmount') != null)
+                      _detailRow(
+                        'Final Installment',
+                        _money(field('finalInstallmentAmount')),
+                      ),
+                  ],
                   _detailRow(
                     'Interest Rate',
-                    data['interestRate'] == null
+                    field('interestRate') == null
                         ? null
-                        : '${data['interestRate']}%',
+                        : '${field('interestRate')}%',
                   ),
                   _detailRow(
                     'Application Date',
                     _date(loan['applicationDate']),
                   ),
-                  _detailRow(
-                    'Reviewed Date',
-                    _date(data['reviewedAt']),
-                  ),
+                  _detailRow('Reviewed Date', _date(data['reviewedAt'])),
                 ],
               ),
             ),
           ),
 
-          if (status == 'REJECTED' &&
-              loan['rejectionReason'] != null) ...[
+          if (status == 'REJECTED' && loan['rejectionReason'] != null) ...[
             const SizedBox(height: 12),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
-                  crossAxisAlignment:
-                  CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
                       'Rejection Reason',
@@ -414,9 +387,7 @@ class _BorrowerLoanDetailsScreenState
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Text(
-                      _display(loan['rejectionReason']),
-                    ),
+                    Text(_display(loan['rejectionReason'])),
                   ],
                 ),
               ),
@@ -426,7 +397,7 @@ class _BorrowerLoanDetailsScreenState
           const SizedBox(height: 18),
 
           Text(
-            'Repayment Schedule',
+            isDaily ? 'Daily Repayment Schedule' : 'Repayment Schedule',
             style: Theme.of(context).textTheme.titleLarge,
           ),
 
@@ -436,9 +407,7 @@ class _BorrowerLoanDetailsScreenState
             const Card(
               child: Padding(
                 padding: EdgeInsets.all(20),
-                child: Text(
-                  'No repayment installments available yet.',
-                ),
+                child: Text('No repayment installments available yet.'),
               ),
             )
           else
@@ -466,11 +435,8 @@ class _BorrowerLoanDetailsScreenState
       body: FutureBuilder<Map<String, dynamic>>(
         future: _details,
         builder: (context, snapshot) {
-          if (snapshot.connectionState !=
-              ConnectionState.done) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
@@ -486,10 +452,7 @@ class _BorrowerLoanDetailsScreenState
                       size: 45,
                     ),
                     const SizedBox(height: 12),
-                    Text(
-                      '${snapshot.error}',
-                      textAlign: TextAlign.center,
-                    ),
+                    Text('${snapshot.error}', textAlign: TextAlign.center),
                     const SizedBox(height: 12),
                     ElevatedButton(
                       onPressed: _refresh,
@@ -504,9 +467,7 @@ class _BorrowerLoanDetailsScreenState
           final data = snapshot.data;
 
           if (data == null) {
-            return const Center(
-              child: Text('No loan details found.'),
-            );
+            return const Center(child: Text('No loan details found.'));
           }
 
           return _buildLoanDetails(data);
