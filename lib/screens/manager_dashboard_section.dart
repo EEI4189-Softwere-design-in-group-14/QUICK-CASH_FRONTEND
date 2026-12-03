@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../widgets/dashboard_metrics.dart';
@@ -6,6 +5,7 @@ import 'manager_review_screen.dart';
 import 'loan_disbursement_screen.dart';
 import 'manager_reports_screen.dart';
 import 'manager_reconciliation_screen.dart';
+import 'manager_sms_notifications_screen.dart';
 
 // ==========================================
 // QUICKCASH - MANAGER DASHBOARD
@@ -37,12 +37,8 @@ class ManagerDashboardSection extends StatelessWidget {
 
         Text(
           'Manager overview',
-          style: Theme.of(context)
-              .textTheme
-              .titleLarge
-              ?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: Theme.of(context).textTheme.titleLarge
+              ?.copyWith(fontWeight: FontWeight.bold),
         ),
 
         const SizedBox(height: 12),
@@ -50,7 +46,6 @@ class ManagerDashboardSection extends StatelessWidget {
         // ======================================
         // DASHBOARD METRICS
         // ======================================
-
         DashboardMetrics(
           items: [
             ('Borrowers', data['totalBorrowers']),
@@ -59,18 +54,9 @@ class ManagerDashboardSection extends StatelessWidget {
             ('Pending loans', data['pendingLoans']),
             ('Active loans', data['activeLoans']),
             ('Completed loans', data['completedLoans']),
-            (
-            'Disbursed',
-            formatLkr(data['totalDisbursed']),
-            ),
-            (
-            'Collected',
-            formatLkr(data['totalCollected']),
-            ),
-            (
-            'Outstanding',
-            formatLkr(data['totalOutstanding']),
-            ),
+            ('Disbursed', formatLkr(data['totalDisbursed'])),
+            ('Collected', formatLkr(data['totalCollected'])),
+            ('Outstanding', formatLkr(data['totalOutstanding'])),
           ],
         ),
 
@@ -79,16 +65,12 @@ class ManagerDashboardSection extends StatelessWidget {
         // ======================================
         // REVIEW PENDING LOANS
         // ======================================
-
         OutlinedButton.icon(
           onPressed: () async {
-            final changed =
-            await Navigator.of(context).push<bool>(
+            final changed = await Navigator.of(context).push<bool>(
               MaterialPageRoute(
-                builder: (_) => ManagerReviewScreen(
-                  token: token,
-                  type: ReviewType.loans,
-                ),
+                builder: (_) =>
+                    ManagerReviewScreen(token: token, type: ReviewType.loans),
               ),
             );
 
@@ -96,12 +78,8 @@ class ManagerDashboardSection extends StatelessWidget {
               onRefresh();
             }
           },
-          icon: const Icon(
-            Icons.assignment_outlined,
-          ),
-          label: const Text(
-            'Review pending loans',
-          ),
+          icon: const Icon(Icons.assignment_outlined),
+          label: const Text('Review pending loans'),
         ),
 
         const SizedBox(height: 12),
@@ -109,11 +87,9 @@ class ManagerDashboardSection extends StatelessWidget {
         // ======================================
         // REVIEW PENDING BORROWERS
         // ======================================
-
         OutlinedButton.icon(
           onPressed: () async {
-            final changed =
-            await Navigator.of(context).push<bool>(
+            final changed = await Navigator.of(context).push<bool>(
               MaterialPageRoute(
                 builder: (_) => ManagerReviewScreen(
                   token: token,
@@ -126,12 +102,8 @@ class ManagerDashboardSection extends StatelessWidget {
               onRefresh();
             }
           },
-          icon: const Icon(
-            Icons.people_outline,
-          ),
-          label: const Text(
-            'Review pending borrowers',
-          ),
+          icon: const Icon(Icons.people_outline),
+          label: const Text('Review pending borrowers'),
         ),
 
         const SizedBox(height: 12),
@@ -139,17 +111,12 @@ class ManagerDashboardSection extends StatelessWidget {
         // ======================================
         // KAN-47: LOAN DISBURSEMENT WITH OTP
         // ======================================
-
         OutlinedButton.icon(
           onPressed: () {
             _openDisbursement(context);
           },
-          icon: const Icon(
-            Icons.lock_outline,
-          ),
-          label: const Text(
-            'Disburse approved loan (OTP)',
-          ),
+          icon: const Icon(Icons.lock_outline),
+          label: const Text('Disburse approved loan (OTP)'),
         ),
 
         const SizedBox(height: 20),
@@ -157,64 +124,57 @@ class ManagerDashboardSection extends StatelessWidget {
         // ======================================
         // KAN-129: MANAGER REPORTS
         // ======================================
-
         Text(
           'Reports & Reconciliation',
-          style: Theme.of(context)
-              .textTheme
-              .titleMedium
-              ?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.bold),
         ),
 
         const SizedBox(height: 12),
 
         // VIEW MANAGER REPORTS
+        OutlinedButton.icon(
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ManagerReportsScreen(token: token),
+              ),
+            );
+          },
+          icon: const Icon(Icons.bar_chart),
+          label: const Text('View Manager Reports'),
+        ),
+
+        const SizedBox(height: 12),
+        const SizedBox(height: 12),
 
         OutlinedButton.icon(
           onPressed: () {
             Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (_) => ManagerReportsScreen(
-                  token: token,
-                ),
+                builder: (_) => ManagerSmsNotificationsScreen(token: token),
               ),
             );
           },
-          icon: const Icon(
-            Icons.bar_chart,
-          ),
-          label: const Text(
-            'View Manager Reports',
-          ),
+          icon: const Icon(Icons.sms_outlined),
+          label: const Text('SMS Notifications'),
         ),
-
-        const SizedBox(height: 12),
 
         // ======================================
         // KAN-129: BANK RECONCILIATION
         // Only MANAGER can access this feature.
         // ======================================
-
         if (canReconcile)
           OutlinedButton.icon(
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) =>
-                      ManagerReconciliationScreen(
-                        token: token,
-                      ),
+                  builder: (_) => ManagerReconciliationScreen(token: token),
                 ),
               );
             },
-            icon: const Icon(
-              Icons.account_balance,
-            ),
-            label: const Text(
-              'Bank Reconciliation',
-            ),
+            icon: const Icon(Icons.account_balance),
+            label: const Text('Bank Reconciliation'),
           ),
 
         const SizedBox(height: 20),
@@ -229,9 +189,7 @@ class ManagerDashboardSection extends StatelessWidget {
   // Temporary manual loan selection
   // for local OTP testing.
 
-  Future<void> _openDisbursement(
-      BuildContext context,
-      ) async {
+  Future<void> _openDisbursement(BuildContext context) async {
     final formKey = GlobalKey<FormState>();
 
     int? selectedId;
@@ -241,13 +199,10 @@ class ManagerDashboardSection extends StatelessWidget {
     // SELECT APPROVED LOAN
     // ======================================
 
-    final loan =
-    await showDialog<({int id, String code})>(
+    final loan = await showDialog<({int id, String code})>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text(
-          'Approved Loan Details',
-        ),
+        title: const Text('Approved Loan Details'),
 
         content: SingleChildScrollView(
           child: Form(
@@ -257,15 +212,14 @@ class ManagerDashboardSection extends StatelessWidget {
               children: [
                 const Text(
                   'For local testing only. '
-                      'Check the loan ID, loan code, '
-                      'and APPROVED status in the '
-                      'database before continuing.',
+                  'Check the loan ID, loan code, '
+                  'and APPROVED status in the '
+                  'database before continuing.',
                 ),
 
                 const SizedBox(height: 12),
 
                 // LOAN ID
-
                 TextFormField(
                   decoration: const InputDecoration(
                     labelText: 'Loan ID',
@@ -275,9 +229,7 @@ class ManagerDashboardSection extends StatelessWidget {
                   keyboardType: TextInputType.number,
 
                   validator: (value) {
-                    final id = int.tryParse(
-                      (value ?? '').trim(),
-                    );
+                    final id = int.tryParse((value ?? '').trim());
 
                     return id != null && id > 0
                         ? null
@@ -285,16 +237,13 @@ class ManagerDashboardSection extends StatelessWidget {
                   },
 
                   onSaved: (value) {
-                    selectedId = int.parse(
-                      value!.trim(),
-                    );
+                    selectedId = int.parse(value!.trim());
                   },
                 ),
 
                 const SizedBox(height: 12),
 
                 // LOAN CODE
-
                 TextFormField(
                   decoration: const InputDecoration(
                     labelText: 'Loan Code',
@@ -321,15 +270,12 @@ class ManagerDashboardSection extends StatelessWidget {
         // ======================================
         // DIALOG BUTTONS
         // ======================================
-
         actions: [
           TextButton(
             onPressed: () {
               Navigator.pop(dialogContext);
             },
-            child: const Text(
-              'Cancel',
-            ),
+            child: const Text('Cancel'),
           ),
 
           FilledButton(
@@ -340,17 +286,12 @@ class ManagerDashboardSection extends StatelessWidget {
 
               formKey.currentState!.save();
 
-              Navigator.pop(
-                dialogContext,
-                (
+              Navigator.pop(dialogContext, (
                 id: selectedId!,
                 code: selectedCode,
-                ),
-              );
+              ));
             },
-            child: const Text(
-              'Continue',
-            ),
+            child: const Text('Continue'),
           ),
         ],
       ),
