@@ -235,7 +235,7 @@ class _AdminRedesignScreenState extends State<AdminRedesignScreen> {
       if (mounted) setState(() => _savingManagerId = null);
     }
   }
-  void _managerDetails(Map<String, dynamic> manager) => showModalBottomSheet<void>(
+  Future<void> _managerDetails(Map<String, dynamic> manager) => showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
@@ -386,7 +386,7 @@ class _AdminRedesignScreenState extends State<AdminRedesignScreen> {
           ])))).toList())),
     ]);
 
-  void _showAccess() => showDialog<void>(
+  Future<void> _showAccess() => showDialog<void>(
     context: context, builder: (ctx) => AlertDialog(
       title: const Text('Owner access'),
       content: const Text('OWNER can manage manager accounts, view system '
