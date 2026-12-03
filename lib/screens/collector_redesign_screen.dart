@@ -257,7 +257,7 @@ class _CollectorRedesignScreenState extends State<CollectorRedesignScreen> {
           ),
           const SizedBox(height: 13),
           GridView.count(
-            crossAxisCount: 2, childAspectRatio: 1.20,
+            crossAxisCount: 2, childAspectRatio: 1.05,
             mainAxisSpacing: 11, crossAxisSpacing: 11,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
