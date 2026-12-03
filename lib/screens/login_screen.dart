@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/api_client.dart';
 import 'home_screen.dart';
+import 'admin_redesign_screen.dart';
 import 'registration_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -28,7 +29,9 @@ class _LoginScreenState extends State<LoginScreen> {
       final session = await api.login(_email.text, _password.text);
       if (!mounted) return;
       Navigator.of(context).pushReplacement(MaterialPageRoute(
-        builder: (_) => HomeScreen(session: session),
+        builder: (_) => session.role == 'OWNER'
+            ? AdminRedesignScreen(session: session)
+            : HomeScreen(session: session),
       ));
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
