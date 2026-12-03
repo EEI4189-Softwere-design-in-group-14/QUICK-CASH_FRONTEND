@@ -57,7 +57,7 @@ class QcDemoNotice extends StatelessWidget {
       Icon(Icons.visibility_outlined, color: Color(0xFF996200), size: 18),
       SizedBox(width: 8),
       Expanded(child: Text('DESIGN PREVIEW · Example data only. Nothing is saved to MySQL.',
-        style: TextStyle(color: Color(0xFF76520B), fontSize: 11, fontWeight: FontWeight.w700))),
+        style: TextStyle(color: Color(0xFF76520B), fontSize: 14, fontWeight: FontWeight.w700))),
     ]),
   );
 }
@@ -149,7 +149,7 @@ class ManagerKycDesignPage extends StatelessWidget {
           itemCount: fields.length,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10,
-            childAspectRatio: 1.30),
+            childAspectRatio: 0.98),
           itemBuilder: (context, index) {
             final field = fields[index];
             return QcDesign.card(padding: const EdgeInsets.all(11), child: Column(
@@ -163,10 +163,10 @@ class ManagerKycDesignPage extends StatelessWidget {
                   child: Icon(field.$2, color: QcDesign.green, size: 28),
                 )),
                 const SizedBox(height: 7),
-                Text(field.$1, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                Text(field.$1, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
                 const SizedBox(height: 2),
                 Text(demo ? (field.$3 ? 'Example: Uploaded' : 'Example: Missing') : 'Verification unavailable',
-                  style: TextStyle(fontSize: 11, color: demo && field.$3
+                  style: TextStyle(fontSize: 14, color: demo && field.$3
                     ? QcDesign.green : QcDesign.grey)),
               ],
             ));
@@ -196,7 +196,7 @@ class ManagerKycDesignPage extends StatelessWidget {
                   color: demo && s == 'Selfie photo required'
                     ? const Color(0xFFB77B00) : QcDesign.grey, size: 17),
                 const SizedBox(width: 8),
-                Expanded(child: Text(s, style: const TextStyle(fontSize: 13))),
+                Expanded(child: Text(s, style: const TextStyle(fontSize: 14))),
               ])),
         ])),
         const SizedBox(height: 16),
@@ -255,7 +255,7 @@ class ManagerLoanApplicationDesignPage extends StatelessWidget {
               const Icon(Icons.fact_check_outlined, color: QcDesign.grey, size: 18),
               const SizedBox(width: 9),
               Expanded(child: Text(check)),
-              const Text('Check', style: TextStyle(color: QcDesign.grey, fontSize: 12)),
+              const Text('Check', style: TextStyle(color: QcDesign.grey, fontSize: 14)),
             ])),
       ])),
       const SizedBox(height: 13),
@@ -284,7 +284,7 @@ class ManagerLoanApplicationDesignPage extends StatelessWidget {
       Text(demo ? 'Preview only — approval does not change the database.' :
         'Real approval or rejection is completed in the existing manager review flow.',
         textAlign: TextAlign.center,
-        style: const TextStyle(color: QcDesign.grey, fontSize: 12)),
+        style: const TextStyle(color: QcDesign.grey, fontSize: 14)),
     ],
   );
 }
@@ -343,7 +343,7 @@ class ManagerLoanDetailsDesignPage extends StatelessWidget {
             QcSmallStatus(state),
           ])),
         const SizedBox(height: 8),
-        const Text('Example repayment schedule only', style: TextStyle(color: QcDesign.grey, fontSize: 11)),
+        const Text('Example repayment schedule only', style: TextStyle(color: QcDesign.grey, fontSize: 14)),
       ]) : const Text('Manager repayment schedule is not yet connected to the live API.',
         style: TextStyle(color: QcDesign.grey))),
       const QcSectionLabel('Guarantor'),
@@ -460,7 +460,7 @@ class _ManagerPenaltiesDesignPageState extends State<ManagerPenaltiesDesignPage>
         Icon(Icons.info_outline, color: QcDesign.green),
         SizedBox(width: 9),
         Expanded(child: Text('Penalty rates are configured by the Admin. Manager actions require secured backend endpoints.',
-          style: TextStyle(fontSize: 12))),
+          style: TextStyle(fontSize: 14))),
       ])),
       const QcSectionLabel('Late installments'),
       if (!widget.demo)
@@ -560,7 +560,7 @@ class _ManagerOtpDesignPageState extends State<ManagerOtpDesignPage> {
         : widget.onOpenLiveOtp),
       const SizedBox(height: 11),
       const Text('For actual loan disbursement, always use the existing verified API flow.',
-        textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: QcDesign.grey)),
+        textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: QcDesign.grey)),
     ],
   );
 }
@@ -693,7 +693,7 @@ class _ManagerVerifyBorrowersDesignPageState extends State<ManagerVerifyBorrower
           Row(children: [
             for (final tab in ['Pending', 'Approved', 'Rejected'])
               Expanded(child: Padding(padding: const EdgeInsets.only(right: 5), child: ChoiceChip(
-                label: Text(tab, style: const TextStyle(fontSize: 11)),
+                label: Text(tab, style: const TextStyle(fontSize: 14)),
                 selected: tab == _filter,
                 selectedColor: QcDesign.mint,
                 onSelected: (_) => setState(() => _filter = tab),
@@ -714,7 +714,7 @@ class _ManagerVerifyBorrowersDesignPageState extends State<ManagerVerifyBorrower
                       Text(qcValue(b['fullName']),
                         style: const TextStyle(fontWeight: FontWeight.w800)),
                       Text('NIC ${qcValue(b['nic'])}',
-                        style: const TextStyle(color: QcDesign.grey, fontSize: 12)),
+                        style: const TextStyle(color: QcDesign.grey, fontSize: 14)),
                     ])),
                   QcSmallStatus(qcValue(b['status'])),
                 ]),
@@ -727,10 +727,10 @@ class _ManagerVerifyBorrowersDesignPageState extends State<ManagerVerifyBorrower
                         ? Icons.cancel_outlined : Icons.help_outline,
                         color: QcDesign.grey, size: 17),
                       const SizedBox(width: 8),
-                      Expanded(child: Text(checklist, style: const TextStyle(fontSize: 12))),
+                      Expanded(child: Text(checklist, style: const TextStyle(fontSize: 14))),
                       Text(widget.demo ? (checklist == 'Selfie photo uploaded'
                         ? 'Missing' : 'Sample') : 'Unknown',
-                        style: const TextStyle(color: QcDesign.grey, fontSize: 11)),
+                        style: const TextStyle(color: QcDesign.grey, fontSize: 14)),
                     ])),
                 const SizedBox(height: 12),
                 QcPrimaryButton('Review KYC documents', icon: Icons.description_outlined,

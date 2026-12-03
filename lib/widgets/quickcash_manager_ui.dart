@@ -8,7 +8,7 @@ class QcDesign {
   static const mint = Color(0xFFE4F4EC);
   static const canvas = Color(0xFFF7F9F7);
   static const line = Color(0xFFE2E9E5);
-  static const grey = Color(0xFF64716D);
+  static const grey = Color(0xFF42554D);
 
   static const gap = SizedBox(height: 12);
 
@@ -28,7 +28,7 @@ class QcDesign {
           Text(title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: ink)),
           if (subtitle != null) ...[
             const SizedBox(height: 2),
-            Text(subtitle, style: const TextStyle(fontSize: 13, color: grey)),
+            Text(subtitle, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: grey)),
           ],
         ],
       );
@@ -39,17 +39,17 @@ class QcDesign {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(color: c.withValues(alpha: 0.11), borderRadius: BorderRadius.circular(30)),
       child: Text(label.replaceAll('_', ' '),
-          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: c)),
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c)),
     );
   }
 
   static Widget labeledValue(String label, Object? value) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 7),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(child: Text(label, style: const TextStyle(color: grey, fontSize: 13))),
+          Expanded(child: Text(label, style: const TextStyle(color: grey, fontSize: 14, fontWeight: FontWeight.w600))),
           Expanded(
               child: Text('${value ?? '-'}', textAlign: TextAlign.end,
-                  style: const TextStyle(fontWeight: FontWeight.w700, color: ink))),
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: ink))),
         ]),
       );
 }

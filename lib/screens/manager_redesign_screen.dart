@@ -218,9 +218,9 @@ class _ManagerRedesignScreenState extends State<ManagerRedesignScreen> {
             ),
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: const TextStyle(fontWeight: FontWeight.w800, color: QcDesign.ink)),
+              Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: QcDesign.ink)),
               const SizedBox(height: 3),
-              Text(subtitle, style: const TextStyle(fontSize: 12, color: QcDesign.grey)),
+              Text(subtitle, style: const TextStyle(fontSize: 14, color: QcDesign.grey, fontWeight: FontWeight.w500)),
             ])),
             Icon(enabled ? Icons.chevron_right : Icons.lock_outline, color: QcDesign.grey),
           ]),
@@ -229,27 +229,35 @@ class _ManagerRedesignScreenState extends State<ManagerRedesignScreen> {
 
   Widget _metric(String name, Object? value) => QcDesign.card(
         padding: const EdgeInsets.all(13),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(name, style: const TextStyle(color: QcDesign.grey, fontSize: 12)),
-          const SizedBox(height: 5),
-          Text('${value ?? '-'}', style: const TextStyle(color: QcDesign.ink, fontWeight: FontWeight.w800, fontSize: 21)),
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(name,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: QcDesign.ink, fontSize: 15, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 7),
+            Text('${value ?? '-'}',
+              style: const TextStyle(color: QcDesign.ink, fontWeight: FontWeight.w900, fontSize: 24)),
+          ],
+        ),
       );
 
   Widget _taskCard(String title, String subtitle, IconData icon, VoidCallback onTap) =>
-      QcDesign.card(padding: const EdgeInsets.all(12), child: InkWell(
+      QcDesign.card(padding: const EdgeInsets.all(13), child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Container(width: 40, height: 31,
+          Container(width: 42, height: 36,
             decoration: BoxDecoration(color: QcDesign.mint, borderRadius: BorderRadius.circular(9)),
-            child: Icon(icon, color: QcDesign.green, size: 20)),
-          const SizedBox(height: 8),
-          Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: QcDesign.ink, fontSize: 13, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 2),
-          Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: QcDesign.grey, fontSize: 11)),
+            child: Icon(icon, color: QcDesign.green, size: 22)),
+          const SizedBox(height: 9),
+          Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: QcDesign.ink, fontSize: 15, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 4),
+          Text(subtitle, maxLines: 3, overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: QcDesign.grey, fontSize: 14, fontWeight: FontWeight.w500)),
         ]),
       ));
 
@@ -262,22 +270,22 @@ class _ManagerRedesignScreenState extends State<ManagerRedesignScreen> {
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(color: QcDesign.darkGreen, borderRadius: BorderRadius.circular(20)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Outstanding balance', style: TextStyle(color: Colors.white70)),
+              const Text('Outstanding balance', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 5),
               Text(_money(data['totalOutstanding']),
                   style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900)),
               const Divider(color: Colors.white30),
               Row(children: [
                 Expanded(child: Text('Collected\n${_money(data['totalCollected'])}',
-                    style: const TextStyle(color: Colors.white, fontSize: 13))),
+                    style: const TextStyle(color: Colors.white, fontSize: 14))),
                 Expanded(child: Text('Disbursed\n${_money(data['totalDisbursed'])}',
-                    style: const TextStyle(color: Colors.white, fontSize: 13))),
+                    style: const TextStyle(color: Colors.white, fontSize: 14))),
               ]),
             ]),
           ),
           const SizedBox(height: 14),
           GridView.count(
-            crossAxisCount: 3, childAspectRatio: 1.1, crossAxisSpacing: 9, mainAxisSpacing: 9,
+            crossAxisCount: 2, childAspectRatio: 1.34, crossAxisSpacing: 10, mainAxisSpacing: 10,
             shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
             children: [
               _metric('Borrowers', data['totalBorrowers']),
@@ -292,7 +300,7 @@ class _ManagerRedesignScreenState extends State<ManagerRedesignScreen> {
           const Text('Manager tasks', style: TextStyle(color: QcDesign.ink, fontSize: 19, fontWeight: FontWeight.w800)),
           const SizedBox(height: 12),
           GridView.count(
-            crossAxisCount: 2, childAspectRatio: 1.40,
+            crossAxisCount: 2, childAspectRatio: 0.93,
             crossAxisSpacing: 11, mainAxisSpacing: 11,
             physics: const NeverScrollableScrollPhysics(), shrinkWrap: true,
             children: [
@@ -403,16 +411,16 @@ class _ManagerRedesignScreenState extends State<ManagerRedesignScreen> {
                   child: Text(_s(item,'fullName','B')[0], style: const TextStyle(color: QcDesign.green))),
                 const SizedBox(width: 10),
                 Expanded(child: Text(_s(item,'fullName','Borrower'),
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800))),
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
                 QcSmallStatus(_s(item, 'demoState', _s(item, 'status', 'Unknown'))),
               ]),
               const SizedBox(height: 9),
               Text('NIC ${_s(item,'nic')} · ${_s(item,'address')}',
-                style: const TextStyle(color: QcDesign.grey, fontSize: 12)),
+                style: const TextStyle(color: QcDesign.grey, fontSize: 14)),
               if (_demo) ...[
                 const SizedBox(height: 5),
                 Text('Next payment: ${_s(item,'demoNextDue')}   ·   ${_s(item,'demoCollector')}',
-                  style: const TextStyle(color: QcDesign.grey, fontSize: 12)),
+                  style: const TextStyle(color: QcDesign.grey, fontSize: 14)),
               ],
               const SizedBox(height: 7),
               Align(alignment: Alignment.centerRight, child: TextButton.icon(
@@ -621,10 +629,17 @@ class _ManagerRedesignScreenState extends State<ManagerRedesignScreen> {
           padding: const EdgeInsets.fromLTRB(17, 10, 17, 22),
           children: [if (_demo) const QcDemoNotice(), screens[_tab]()],
         )),
-        bottomNavigationBar: NavigationBar(
-          height: 72, backgroundColor: Colors.white, indicatorColor: QcDesign.mint,
-          selectedIndex: _tab, destinations: nav,
-          onDestinationSelected: (index) => setState(() => _tab = index),
+        bottomNavigationBar: NavigationBarTheme(
+          data: NavigationBarThemeData(
+            labelTextStyle: WidgetStateProperty.all(
+              const TextStyle(color: QcDesign.ink, fontSize: 13, fontWeight: FontWeight.w700),
+            ),
+          ),
+          child: NavigationBar(
+            height: 78, backgroundColor: Colors.white, indicatorColor: QcDesign.mint,
+            selectedIndex: _tab, destinations: nav,
+            onDestinationSelected: (index) => setState(() => _tab = index),
+          ),
         ),
       ),
     );
