@@ -85,7 +85,7 @@ class _BorrowerRedesignScreenState extends State<BorrowerRedesignScreen> {
     final parts = number.toStringAsFixed(2).split('.');
     final intPart = parts[0].replaceAllMapped(
       RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
-    return 'LKR ${intPart}.${parts[1]}';
+    return 'LKR $intPart.${parts[1]}';
   }
 
   static int? _id(Object? value) =>
