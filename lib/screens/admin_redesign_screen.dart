@@ -50,8 +50,10 @@ class _AdminRedesignScreenState extends State<AdminRedesignScreen> {
   }
   Future<List<Map<String, dynamic>>> _getList(String path) async {
     final result = await _api('GET', path);
-    if (result is List) return result.whereType<Map>()
-        .map((x) => Map<String, dynamic>.from(x)).toList();
+    if (result is List) {
+      return result.whereType<Map>()
+          .map((x) => Map<String, dynamic>.from(x)).toList();
+    }
     throw const ApiException('Unexpected list response');
   }
   Future<void> _refresh() async {
@@ -121,15 +123,17 @@ class _AdminRedesignScreenState extends State<AdminRedesignScreen> {
         return const Padding(padding: EdgeInsets.all(32),
           child: Center(child: CircularProgressIndicator()));
       }
-      if (snap.hasError) return _box(Column(
-        crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Could not load data', style: TextStyle(
-            fontSize: 16, fontWeight: FontWeight.w800, color: ink)),
-          const SizedBox(height: 8),
-          Text('${snap.error}', style: const TextStyle(color: grey, fontSize: 14)),
-          TextButton.icon(onPressed: _refresh, icon: const Icon(Icons.refresh),
-            label: const Text('Retry')),
-        ]));
+      if (snap.hasError) {
+        return _box(Column(
+          crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Could not load data', style: TextStyle(
+              fontSize: 16, fontWeight: FontWeight.w800, color: ink)),
+            const SizedBox(height: 8),
+            Text('${snap.error}', style: const TextStyle(color: grey, fontSize: 14)),
+            TextButton.icon(onPressed: _refresh, icon: const Icon(Icons.refresh),
+              label: const Text('Retry')),
+          ]));
+      }
       return render(snap.data as T);
     });
 
@@ -193,8 +197,10 @@ class _AdminRedesignScreenState extends State<AdminRedesignScreen> {
       builder: (_) => _CreateManagerPage(token: widget.session.token)));
     if (result == true && mounted) {
       await _refresh();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Manager account created successfully')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Manager account created successfully')));
+      }
     }
   }
   Future<void> _changeManager(Map<String, dynamic> manager) async {
@@ -229,8 +235,10 @@ class _AdminRedesignScreenState extends State<AdminRedesignScreen> {
         await _refresh();
       }
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Manager update failed: $error')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Manager update failed: $error')));
+      }
     } finally {
       if (mounted) setState(() => _savingManagerId = null);
     }
