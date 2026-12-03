@@ -85,7 +85,7 @@ class _CollectorRedesignScreenState extends State<CollectorRedesignScreen> {
     final parts = value.toStringAsFixed(2).split('.');
     final digits = parts[0].replaceAllMapped(
       RegExp(r'\B(?=(\d{3})+(?!\d))'), (match) => ',');
-    return 'LKR ' + digits + '.' + parts[1];
+    return 'LKR $digits.${parts[1]}';
   }
 
   static int? _loanId(Map<String, dynamic> loan) {
@@ -194,7 +194,6 @@ class _CollectorRedesignScreenState extends State<CollectorRedesignScreen> {
 
   void _showLoans() => setState(() => _tab = 1);
   void _showSearch() => setState(() => _tab = 3);
-  void _showToday() => setState(() => _tab = 2);
 
   Future<void> _open(Widget page) async {
     await Navigator.of(context).push(
@@ -225,8 +224,8 @@ class _CollectorRedesignScreenState extends State<CollectorRedesignScreen> {
   Widget _home() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      _heading('Hello, ' + widget.session.name,
-        subtitle: 'FIELD COLLECTOR  •  ' + widget.session.email),
+      _heading('Hello, ${widget.session.name}',
+        subtitle: 'FIELD COLLECTOR  •  ${widget.session.email}'),
       const SizedBox(height: 18),
       _loading(_dashboard, (data) => Column(
         children: [
@@ -250,7 +249,7 @@ class _CollectorRedesignScreenState extends State<CollectorRedesignScreen> {
                 ),
                 const SizedBox(height: 13),
                 const Divider(color: Colors.white38),
-                Text('Date: ' + _value(data['date']),
+                Text('Date: ${_value(data['date'])}',
                   style: const TextStyle(color: Colors.white, fontSize: 14)),
               ],
             ),
@@ -314,14 +313,14 @@ class _CollectorRedesignScreenState extends State<CollectorRedesignScreen> {
               color: ink, fontSize: 17, fontWeight: FontWeight.w800))),
         ]),
         const SizedBox(height: 9),
-        Text('Loan: ' + _value(loan['loanCode']),
+        Text('Loan: ${_value(loan['loanCode'])}',
           style: const TextStyle(color: muted, fontSize: 14)),
         const SizedBox(height: 5),
-        Text('Outstanding: ' + _money(loan['outstandingBalance']),
+        Text('Outstanding: ${_money(loan['outstandingBalance'])}',
           style: const TextStyle(color: ink,
             fontSize: 16, fontWeight: FontWeight.w700)),
         const SizedBox(height: 5),
-        Text('Status: ' + _value(loan['status']),
+        Text('Status: ${_value(loan['status'])}',
           style: const TextStyle(color: green,
             fontSize: 14, fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
@@ -578,7 +577,7 @@ class _CollectorLoanDetailPageState extends State<_CollectorLoanDetailPage> {
     final api = ApiClient();
     try {
       final value = await api.request('GET',
-        '/collector/payments/loan/' + loanId.toString(),
+        '/collector/payments/loan/$loanId',
         token: widget.token);
       if (value is List) {
         return value.whereType<Map>()
@@ -618,7 +617,7 @@ class _CollectorLoanDetailPageState extends State<_CollectorLoanDetailPage> {
             style: const TextStyle(fontSize: 23,
               color: ink, fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
-          Text('Loan: ' + _CollectorRedesignScreenState._value(loan['loanCode']),
+          Text('Loan: ${_CollectorRedesignScreenState._value(loan['loanCode'])}',
             style: const TextStyle(color: muted, fontSize: 15)),
           const SizedBox(height: 20),
           Card(child: Padding(
@@ -631,12 +630,10 @@ class _CollectorLoanDetailPageState extends State<_CollectorLoanDetailPage> {
                 style: const TextStyle(color: green,
                   fontSize: 27, fontWeight: FontWeight.w900)),
               const SizedBox(height: 12),
-              Text('Approved: ' +
-                _CollectorRedesignScreenState._money(loan['approvedAmount']),
+              Text('Approved: ${_CollectorRedesignScreenState._money(loan['approvedAmount'])}',
                 style: const TextStyle(color: ink, fontSize: 16)),
               const SizedBox(height: 8),
-              Text('Status: ' +
-                _CollectorRedesignScreenState._value(loan['status']),
+              Text('Status: ${_CollectorRedesignScreenState._value(loan['status'])}',
                 style: const TextStyle(color: ink, fontSize: 16)),
             ]),
           )),
@@ -662,7 +659,7 @@ class _CollectorLoanDetailPageState extends State<_CollectorLoanDetailPage> {
                 return const Center(child: CircularProgressIndicator());
               }
               if (snapshot.hasError) {
-                return Text('Cannot load payments: ' + snapshot.error.toString(),
+                return Text('Cannot load payments: ${snapshot.error}',
                   style: const TextStyle(fontSize: 15, color: muted));
               }
               final payments = snapshot.data ?? [];
