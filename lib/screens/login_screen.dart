@@ -4,6 +4,7 @@ import '../core/api_client.dart';
 import 'home_screen.dart';
 import 'collector_redesign_screen.dart';
 import 'borrower_redesign_screen.dart';
+import 'admin_redesign_screen.dart';
 import 'registration_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -43,6 +44,8 @@ class _LoginScreenState extends State<LoginScreen> {
               ? CollectorRedesignScreen(session: session)
               : session.role == 'BORROWER'
               ? BorrowerRedesignScreen(session: session)
+              : session.role == 'OWNER'
+              ? AdminRedesignScreen(session: session)
               : HomeScreen(session: session),
         ),
       );
@@ -118,8 +121,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         final text = value?.trim() ?? '';
                         if (text.isEmpty) return 'Enter your email address';
                         if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                            .hasMatch(text))
+                            .hasMatch(text)) {
                           return 'Enter a valid email';
+                        }
                         return null;
                       },
                     ),

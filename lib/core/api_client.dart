@@ -48,6 +48,8 @@ class ApiClient {
           response = await _client.put(url, headers: headers, body: jsonEncode(body ?? {})).timeout(const Duration(seconds: 15));
         case 'GET':
           response = await _client.get(url, headers: headers).timeout(const Duration(seconds: 15));
+        case 'PATCH':
+          response = await _client.patch(url, headers: headers, body: jsonEncode(body ?? {})).timeout(const Duration(seconds: 15));
         default:
           throw const ApiException('Unsupported request method');
       }
