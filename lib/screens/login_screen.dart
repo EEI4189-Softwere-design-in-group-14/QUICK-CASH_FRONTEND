@@ -4,7 +4,7 @@ import '../core/api_client.dart';
 import 'home_screen.dart';
 import 'collector_redesign_screen.dart';
 import 'borrower_redesign_screen.dart';
-import 'admin_redesign_screen.dart';
+
 import 'registration_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -45,7 +45,7 @@ class _LoginScreenState extends State<LoginScreen> {
               : session.role == 'BORROWER'
               ? BorrowerRedesignScreen(session: session)
               : session.role == 'OWNER'
-              ? AdminRedesignScreen(session: session)
+              ? HomeScreen(session: session)
               : HomeScreen(session: session),
         ),
       );

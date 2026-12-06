@@ -1,3 +1,4 @@
+import 'admin/admin_shell.dart';
 import 'package:flutter/material.dart';
 
 import '../core/api_client.dart';
@@ -55,6 +56,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // QCADMIN_OWNER_ROUTING_V1: Only OWNER sees the dedicated Admin UI.
+    if (widget.session.role.toUpperCase() == 'OWNER') {
+      return QcAdminShell(session: widget.session);
+    }
+
     final role = widget.session.role;
 
     if (role == 'MANAGER' || role == 'OWNER') {
