@@ -17,6 +17,7 @@ class CollectorLoanPage extends StatefulWidget {
 
 class _CollectorLoanPageState extends State<CollectorLoanPage> {
   late Future<Map<String, dynamic>> loan;
+  late Future<Map<String, dynamic>> nextInstallment;
   late Future<List<Map<String, dynamic>>> due;
   late Future<List<Map<String, dynamic>>> payments;
   @override
@@ -27,6 +28,7 @@ class _CollectorLoanPageState extends State<CollectorLoanPage> {
 
   void load() {
     loan = widget.api.loan(widget.loanId);
+    nextInstallment = widget.api.nextInstallment(widget.loanId);
     due = widget.api.due();
     payments = widget.api.payments(widget.loanId);
   }
@@ -78,6 +80,30 @@ class _CollectorLoanPageState extends State<CollectorLoanPage> {
                     ),
                     CollectorStyle.row('Loan status', item['status']),
                   ],
+                ),
+              ),
+              const SizedBox(height: 11),
+              CollectorFuture<Map<String, dynamic>>(
+                future: nextInstallment,
+                retry: refresh,
+                builder: (next) => CollectorStyle.card(
+                  child: Column(
+                    children: [
+                      CollectorStyle.row(
+                        'Next Installment Amount',
+                        next['remainingAmount'] != null
+                            ? CollectorStyle.money(next['remainingAmount'])
+                            : next['status'] == 'ALL_PAID'
+                            ? 'All installments paid'
+                            : 'Schedule not available',
+                      ),
+                      CollectorStyle.row('Next Due Date', next['dueDate']),
+                      CollectorStyle.row(
+                        'Installment Number',
+                        next['installmentNumber'],
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 11),

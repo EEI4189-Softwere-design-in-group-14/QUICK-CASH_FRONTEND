@@ -41,6 +41,9 @@ class CollectorApi {
       map('/collector/collections/due/summary');
   Future<List<Map<String, dynamic>>> loans() => list('/collector/loans');
   Future<Map<String, dynamic>> loan(int id) => map('/collector/loans/$id');
+
+  Future<Map<String, dynamic>> nextInstallment(int id) =>
+      map('/collector/loans/$id/next-installment');
   Future<List<Map<String, dynamic>>> due() =>
       list('/collector/collections/due');
   Future<List<Map<String, dynamic>>> todayPayments() =>
@@ -82,11 +85,7 @@ class CollectorApi {
     final data = await request(
       'POST',
       '/collector/loans/$loanId/follow-ups',
-      body: {
-        'outcome': outcome,
-        'note': note,
-        'nextFollowUpDate': ?nextDate,
-      },
+      body: {'outcome': outcome, 'note': note, 'nextFollowUpDate': ?nextDate},
     );
     if (data is Map) return Map<String, dynamic>.from(data);
     throw const ApiException('Follow-up could not be confirmed.');
