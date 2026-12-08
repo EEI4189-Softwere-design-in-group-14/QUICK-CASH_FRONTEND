@@ -90,6 +90,11 @@ class _ManagerReadyDisbursePageState extends State<ManagerReadyDisbursePage> {
                                   token: widget.api.token,
                                   loanId: id,
                                   loanCode: code,
+                                  borrowerName:
+                                      borrower?['fullName']?.toString() ??
+                                      mText(loan, 'borrowerCode'),
+                                  approvedAmount:
+                                      '${loan['approvedAmount'] ?? ''}',
                                 ),
                               );
                               if (mounted) refresh();
